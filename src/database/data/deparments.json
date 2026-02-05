@@ -1,0 +1,38 @@
+[
+    {
+        "name": "La Paz",
+        "description": "la paz"
+    },
+    {
+        "name": "Cochabamba",
+        "description": "cochabamba"
+    },
+    {
+        "name": "Santa Cruz",
+        "description": "santa cruz"
+    },
+    {
+        "name": "Pando",
+        "description": "pando"
+    },
+    {
+        "name": "Beni",
+        "description": "beni"
+    },
+    {
+        "name": "Oruro",
+        "description": "oruro"
+    },
+    {
+        "name": "Potosi",
+        "description": "potosi"
+    },
+    {
+        "name": "Chuquisaca",
+        "description": "chuquisaca"
+    },
+    {
+        "name": "Tarija",
+        "description": "tarija"
+    }
+]
