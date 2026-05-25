@@ -147,11 +147,39 @@ export class ProductsService {
     // return
   }
 
-  async findAll(paginationDto: PaginationDto) {
-    const page = Math.max(1, Number(paginationDto.page) || 1);
-    const limit = Math.min(100, Math.max(1, Number(paginationDto.limit) || 10));
-    const skip = (page - 1) * limit;
-    const [data, total] = await this.productRepository.createQueryBuilder('product')
+async findAll(paginationDto: PaginationDto) {
+  const page = Math.max(1, Number(paginationDto.page) || 1);
+  const limit = Math.min(100, Math.max(1, Number(paginationDto.limit) || 10));
+  const skip = (page - 1) * limit;
+
+  // Paso 1: obtener solo los IDs paginados correctamente
+  const [productIds, total] = await this.productRepository
+    .createQueryBuilder('product')
+    .select('product.id')
+    .skip(skip)
+    // .take(limit)
+    .orderBy('product.id', 'DESC')
+    .getManyAndCount();
+
+  if (productIds.length === 0) {
+    return {
+      data: [],
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        hasNextPage: page < Math.ceil(total / limit),
+        hasPrevPage: page > 1,
+      },
+    };
+  }
+
+  const ids = productIds.map((p) => p.id);
+
+  // Paso 2: cargar los datos completos solo para esos IDs
+  const data = await this.productRepository
+    .createQueryBuilder('product')
     .leftJoinAndSelect('product.category', 'category')
     .leftJoinAndSelect('product.colors', 'colors')
     .leftJoinAndSelect('product.productSizes', 'productSizes')
@@ -162,6 +190,10 @@ export class ProductsService {
       'product.name',
       'product.description',
       'product.manufacture_brand',
+      'product.main_image',
+      'product.state',
+      'category.name',
+      'colors.name',
       'productSizes.id',
       'size.id',
       'size.width',
@@ -171,28 +203,25 @@ export class ProductsService {
       'prices.min',
       'prices.max',
       'prices.package',
-      'prices.price',      
-      'product.state',
-      'category.name',
-      'colors.name',
+      'prices.price',
     ])
-    .skip(skip)
-    .take(limit)
-    .orderBy('product.id','DESC')
+    .whereInIds(ids)
+    .orderBy('product.id', 'DESC')
     .addOrderBy('prices.min', 'ASC')
-    .getManyAndCount()
-      return {
-        data,
-        meta: {
-          total,
-          page,
-          limit,
-          totalPages: Math.ceil(total / limit),
-          hasNextPage: page < Math.ceil(total / limit),
-          hasPrevPage: page > 1,
-        },
-      };
-    }
+    .getMany();
+
+  return {
+    data,
+    meta: {
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+      hasNextPage: page < Math.ceil(total / limit),
+      hasPrevPage: page > 1,
+    },
+  };
+}
 
 
   async findProductBySupplierCode(paginationDto: any, supplier_code: number) {

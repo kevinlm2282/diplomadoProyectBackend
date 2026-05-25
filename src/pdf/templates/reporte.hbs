@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #f5f4f0;
+      color: #1a1a2e;
+      padding: 40px;
+      font-size: 13px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #1a1a2e;
+    }
+    .header-left .company { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+    .header-left .subtitle {
+      font-size: 11px; color: #888; margin-top: 3px;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 1px; text-transform: uppercase;
+    }
+    .header-right { text-align: right; }
+    .header-right .report-title {
+      font-size: 13px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 2px;
+    }
+    .header-right .report-meta {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px; color: #888; margin-top: 3px;
+    }
+
+    .filters-bar { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+    .filter-chip {
+      background: #1a1a2e; color: #f5f4f0;
+      padding: 5px 12px; border-radius: 20px;
+      font-size: 11px; font-family: 'DM Mono', monospace;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: white; border: 1px solid #e0ddd6;
+      border-radius: 8px; padding: 14px 16px;
+    }
+    .stat-card.accent { background: #1a1a2e; border-color: #1a1a2e; }
+    .stat-card .stat-label {
+      font-size: 10px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 1.5px;
+      color: #999; margin-bottom: 6px;
+    }
+    .stat-card.accent .stat-label { color: #aaa; }
+    .stat-card .stat-value {
+      font-size: 22px; font-weight: 700;
+      font-family: 'DM Mono', monospace; color: #1a1a2e;
+    }
+    .stat-card.accent .stat-value { color: #f5f4f0; }
+
+    .section-title {
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 2px;
+      color: #999; margin-bottom: 10px;
+    }
+
+    table {
+      width: 100%; border-collapse: collapse;
+      background: white; border-radius: 8px;
+      overflow: hidden; border: 1px solid #e0ddd6;
+      margin-bottom: 28px;
+    }
+    thead th {
+      background: #1a1a2e; color: #f5f4f0;
+      padding: 11px 14px; text-align: left;
+      font-size: 10px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 1.5px;
+    }
+    tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f0ede6;
+      color: #333; vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .num { font-family: 'DM Mono', monospace; }
+    .cot-id { font-family: 'DM Mono', monospace; font-size: 11px; color: #aaa; }
+    .client-name { font-weight: 600; color: #1a1a2e; }
+    .client-detail { font-size: 11px; color: #999; margin-top: 2px; }
+
+    .badge {
+      display: inline-block; padding: 3px 10px;
+      border-radius: 12px; font-size: 11px; font-weight: 600;
+    }
+    .status-0 { background: #e8eaf6; color: #3949ab; }
+    .status-1 { background: #d4f5e2; color: #1a7a48; }
+    .status-2 { background: #fff3cd; color: #7a5a00; }
+    .status-3 { background: #fde8e8; color: #7a1a1a; }
+
+    .footer {
+      display: flex; justify-content: space-between;
+      padding-top: 18px; border-top: 1px solid #ddd;
+    }
+    .footer-left, .footer-right {
+      font-size: 11px; color: #aaa;
+      font-family: 'DM Mono', monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-left">
+      <div class="company">{{ supplier.company_name }}</div>
+      <div class="subtitle">Reporte de Cotizaciones</div>
+    </div>
+    <div class="header-right">
+      <div class="report-title">Reporte</div>
+      <div class="report-meta">Generado: {{ fechaGeneracion }}</div>
+      <div class="report-meta">NIT: {{ supplier.nit }}</div>
+    </div>
+  </div>
+
+  <div class="filters-bar">
+    <div class="filter-chip">Desde: {{ filtros.desde }}</div>
+    <div class="filter-chip">Hasta: {{ filtros.hasta }}</div>
+    <div class="filter-chip">Estado: {{ filtros.estadoLabel }}</div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card accent">
+      <div class="stat-label">Total</div>
+      <div class="stat-value">{{ stats.totalCotizaciones }}</div>
+    </div>
+    {{#each stats.conteoEstados}}
+    <div class="stat-card">
+      <div class="stat-label">{{ label }}</div>
+      <div class="stat-value">
+        <span class="badge {{statusClass}}">{{ count }}</span>
+      </div>
+    </div>
+    {{/each}}
+  </div>
+
+  <div class="section-title">Listado de cotizaciones</div>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Cot. ID</th>
+        <th>Cliente</th>
+        <th>Teléfono</th>
+        <th>Productos</th>
+        <th>Fecha creación</th>
+        <th>Fecha entrega</th>
+        <th>Estado</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each filas}}
+      <tr>
+        <td class="num">{{ numero }}</td>
+        <td class="cot-id">#{{ cotizacionId }}</td>
+        <td>
+          <div class="client-name">{{ clienteNombre }}</div>
+          <div class="client-detail">{{ clienteApellidos }}</div>
+          {{!-- <div class="client-detail">{{ clienteDireccion }}</div> --}}
+        </td>
+        <td class="num">{{ clienteTelefono }}</td>
+        <td class="num">{{ totalProductos }}</td>
+        <td class="num">{{ fechaCreacion }}</td>
+        <td class="num">{{ fechaEntrega }}</td>
+        <td>
+          <span class="badge {{ statusClass }}">{{ statusLabel }}</span>
+        </td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+
+  <div class="footer">
+    <div class="footer-left">{{ supplier.company_name }} · {{ supplier.address }}</div>
+    <div class="footer-right">Documento generado automáticamente</div>
+  </div>
+
+</body>
+</html>

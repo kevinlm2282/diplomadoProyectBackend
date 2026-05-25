@@ -24,6 +24,13 @@ import { ImagesModule } from './images/images.module';
 import { ChatModule } from './chat/chat.module';
 import { S3Module } from './s3/s3.module';
 import { ConfigModule } from '@nestjs/config';
+import { CotizacionesModule } from './cotizaciones/cotizaciones.module';
+import { RatingsModule } from './ratings/ratings.module';
+import { ProductCotizacionModule } from './product-cotizacion/product-cotizacion.module';
+import { ScheduleModule } from '@nestjs/schedule';
+import { MetricsModule } from './metrics/metrics.module';
+import { KpisModule } from './kpis/kpis.module';
+import { PdfModule } from './pdf/pdf.module';
 
 @Module({
   imports: [
@@ -31,6 +38,7 @@ import { ConfigModule } from '@nestjs/config';
       isGlobal: true, // Hace que las variables de entorno estén disponibles globalmente
       envFilePath: '.env',
     }),
+    ScheduleModule.forRoot(),
     TypeOrmModule.forRoot({
       type: 'postgres',
       host: 'localhost',
@@ -54,7 +62,13 @@ import { ConfigModule } from '@nestjs/config';
     ClientModule,
     ImagesModule,
     ChatModule,
-    S3Module
+    S3Module,
+    CotizacionesModule,
+    RatingsModule,
+    ProductCotizacionModule,
+    MetricsModule,
+    KpisModule,
+    PdfModule
   ],
   // controllers: [AppController],
   // providers: [AppService],

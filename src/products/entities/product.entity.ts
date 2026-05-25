@@ -2,6 +2,7 @@ import { Category } from "src/category/entities/category.entity";
 import { Color } from "src/colors/entities/color.entity";
 import { Image } from "src/images/entities/image.entity";
 import { Price } from "src/prices/entities/price.entity";
+import { ProductCotizacion } from "src/product-cotizacion/entities/product-cotizacion.entity";
 import { ProductSize } from "src/product-size/entities/product-size.entity";
 import { Size } from "src/size/entities/size.entity";
 import { Supplier } from "src/supplier/entities/supplier.entity";
@@ -63,6 +64,9 @@ export class Product {
         cascade: true 
     })
     productSizes: ProductSize[];
+
+    @OneToMany(() => ProductCotizacion, (productCotizacion) => productCotizacion.product)
+    productCotizaciones: ProductCotizacion[]    
 
     @CreateDateColumn()
     createdAt: Date;

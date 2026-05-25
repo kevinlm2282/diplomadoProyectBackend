@@ -1,5 +1,6 @@
+import { Cotizaciones } from "src/cotizaciones/entities/cotizacione.entity";
 import { User } from "src/user/entities/user.entity";
-import { Column, CreateDateColumn, DeleteDateColumn, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, DeleteDateColumn, Entity, JoinColumn, OneToMany, OneToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 
 @Entity('clients')
 export class Client {
@@ -24,6 +25,10 @@ export class Client {
     @OneToOne(() => User, (user) => user.supplier)
     @JoinColumn()
     user: User
+
+    // Un cliente puede tener muchas cotizaciones
+    @OneToMany(() => Cotizaciones, (cotizacion) => cotizacion.client)
+    cotizaciones: Cotizaciones[]
 
     @CreateDateColumn()
     createdAt: Date;

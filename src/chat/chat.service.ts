@@ -169,9 +169,9 @@ async getUserConversations(
 
   return Promise.all(
     conversations.map(async (conversation) => {
-      const otherUser = await this.userService.findOne(
-        conversation.otherUserId,
-      );
+      console.log('los usuarios obtenidos son: ', conversation); 
+      const user = userType === 'supplier'? conversation.clientId : conversation.supplierId
+      const otherUser = await this.userService.findOne(user);
 
       return {
         ...conversation,

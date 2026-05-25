@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, ParseIntPipe } from '@nestjs/common';
 import { SupplierService } from './supplier.service';
 import { CreateSupplierDto } from './dto/create-supplier.dto';
 import { UpdateSupplierDto } from './dto/update-supplier.dto';
@@ -34,6 +34,15 @@ export class SupplierController {
   async findOne(@Param('id') id: string) {
     const supplier = await this.supplierService.findOne(parseInt(id));
     return { data: supplier, message: 'Proveedor encontrado'}
+  }
+
+  @Get(':id/profile')
+  async getSupplierProfile(@Param('id', ParseIntPipe) id: number) {
+    const supplier = await this.supplierService.findByIdWithProducts(id);
+    return {
+      data: supplier,
+      message: 'Supplier obtenido correctamente',
+    };
   }
 
   @Patch(':id')

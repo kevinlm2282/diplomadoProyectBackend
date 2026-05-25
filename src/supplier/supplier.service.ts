@@ -43,7 +43,7 @@ export class SupplierService {
     
     const skip = (page - 1) * limit;
     const [data, total] = await this.supplierRepository.findAndCount({
-      relations: {deparment: true, user: true},
+      relations: {deparment: true, user: true, kpi: true},
       order: { id: 'DESC' },
       skip: skip,
       take: limit
@@ -66,7 +66,8 @@ export class SupplierService {
     const supplier = await this.supplierRepository.findOne({
       where: {id},
       relations: {
-        deparment: true
+        deparment: true,
+        kpi: true
       }
     })
     if (!supplier) {
@@ -84,5 +85,65 @@ export class SupplierService {
   async remove(id: number): Promise<void> {
     await this.findOne(id)
     await this.supplierRepository.restore(id);
+  }
+
+    async findByIdWithProducts(id: number) {
+    const supplier = await this.supplierRepository.findOne({
+      where: { id },
+      relations: {
+        deparment: true,
+        kpi: true,
+        products: {
+          category: true,
+          images: true,
+          colors: true,
+          productSizes: {
+            size: true,
+          },
+        },
+      },
+      select: {
+        id: true,
+        company_name: true,
+        email: true,
+        nit: true,
+        address: true,
+        phone: true,
+        logo: true,
+        company_description: true,
+        createdAt: true,
+        updatedAt: true,
+        deparment: {
+          id: true,
+          name: true,
+        },
+        kpi: {
+          id: true,
+          fillRate: true,
+          AcceptedRate: true,
+          ClaimRate: true,
+          CancelRate: true,
+          weightScore: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+        products: {
+          id: true,
+          name: true,
+          description: true,
+          manufacture_brand: true,
+          main_image: true,
+          origin: true,
+          state: true,
+          createdAt: true,
+        },
+      },
+    });
+
+    if (!supplier) {
+      throw new NotFoundException(`Supplier con ID ${id} no encontrado`);
+    }
+
+    return supplier;
   }
 }

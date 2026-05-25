@@ -1,5 +1,7 @@
 import { Color } from "src/colors/entities/color.entity";
+import { Cotizaciones } from "src/cotizaciones/entities/cotizacione.entity";
 import { Deparments } from "src/deparments/entities/deparments.entity";
+import { Kpi } from "src/kpis/entities/kpi.entity";
 import { Price } from "src/prices/entities/price.entity";
 import { Product } from "src/products/entities/product.entity";
 import { Size } from "src/size/entities/size.entity";
@@ -53,6 +55,13 @@ export class Supplier {
     @OneToOne(() => User, (user) => user.supplier)
     @JoinColumn()
     user: User
+
+    // Un supplier puede tener muchas cotizaciones
+    @OneToMany(() => Cotizaciones, (cotizacion) => cotizacion.supplier)
+    cotizaciones: Cotizaciones[]   
+    
+    @OneToOne(() => Kpi, (kpi) => kpi.supplier)
+    kpi: Kpi    
 
     @CreateDateColumn()
     createdAt: Date;

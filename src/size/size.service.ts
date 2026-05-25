@@ -18,6 +18,7 @@ export class SizeService {
   ){}
 
   async create(createSizeDto: CreateSizeDto) {
+    console.log('el valor de createSizeDto', createSizeDto);
     // Validar que al menos uno de los campos de medida esté presente
     if (!createSizeDto.width && !createSizeDto.height && !createSizeDto.thickness) {
       throw new BadRequestException('Debe proporcionar al menos una medida (ancho, alto o grosor)');
